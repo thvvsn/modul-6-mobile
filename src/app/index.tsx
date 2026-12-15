@@ -1,98 +1,179 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import React from 'react';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { StatusBar } from 'expo-status-bar';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar style="light" />
+      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+        <View style={styles.badge}>
+          <View style={styles.dot} />
+          <Text style={styles.badgeText}>MODUL 6 • NOTIFICATION LAB</Text>
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <Text style={styles.title}>Tactical Alert{'\n'}Command Center</Text>
+        <Text style={styles.subtitle}>
+          Pilih modul pengujian untuk notifikasi lokal, penjadwalan alarm, dan remote push token.
+        </Text>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        <View style={styles.menuGroup}>
+          <TouchableOpacity
+            style={styles.card}
+            activeOpacity={0.8}
+            onPress={() => router.push('/local')}
+          >
+            <View style={styles.iconBox}>
+              <Ionicons name="notifications-outline" size={22} color="#fafafa" />
+            </View>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardTitle}>Local & Scheduled</Text>
+              <Text style={styles.cardDesc}>
+                Instant alert, timer 5 detik, alarm harian (Codelab 1), dan pembatalan (Codelab 2).
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#71717a" />
+          </TouchableOpacity>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+          <TouchableOpacity
+            style={styles.card}
+            activeOpacity={0.8}
+            onPress={() => router.push('/push')}
+          >
+            <View style={styles.iconBox}>
+              <Ionicons name="cloud-upload-outline" size={22} color="#fafafa" />
+            </View>
+            <View style={styles.cardContent}>
+              <Text style={styles.cardTitle}>Remote Push & Token</Text>
+              <Text style={styles.cardDesc}>
+                Registrasi perangkat fisik dan ambil ExponentPushToken untuk cloud push.
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#71717a" />
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.footerCard}>
+          <Ionicons name="link-outline" size={16} color="#a1a1aa" />
+          <Text style={styles.footerText}>
+            Deep Linking (Codelab 3) aktif di Root Layout untuk menangkap tap notifikasi.
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    backgroundColor: '#09090b',
   },
-  heroSection: {
-    alignItems: 'center',
+  container: {
+    flexGrow: 1,
+    paddingHorizontal: 20,
+    paddingVertical: 32,
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    maxWidth: 420,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    backgroundColor: '#121215',
+    borderWidth: 1,
+    borderColor: '#27272a',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    marginBottom: 16,
+    gap: 6,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: '#22c55e',
+  },
+  badgeText: {
+    color: '#a1a1aa',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1,
   },
   title: {
-    textAlign: 'center',
+    color: '#fafafa',
+    fontSize: 28,
+    fontWeight: '800',
+    lineHeight: 34,
+    letterSpacing: -0.5,
+    marginBottom: 8,
   },
-  code: {
-    textTransform: 'uppercase',
+  subtitle: {
+    color: '#71717a',
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 28,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  menuGroup: {
+    gap: 12,
+    marginBottom: 24,
+  },
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#121215',
+    borderWidth: 1,
+    borderColor: '#27272a',
+    borderRadius: 14,
+    padding: 16,
+    gap: 14,
+  },
+  iconBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: '#18181b',
+    borderWidth: 1,
+    borderColor: '#27272a',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  cardContent: {
+    flex: 1,
+  },
+  cardTitle: {
+    color: '#fafafa',
+    fontSize: 15,
+    fontWeight: '700',
+    marginBottom: 3,
+  },
+  cardDesc: {
+    color: '#71717a',
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  footerCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#121215',
+    borderWidth: 1,
+    borderColor: '#27272a',
+    borderRadius: 10,
+    padding: 12,
+    gap: 10,
+  },
+  footerText: {
+    flex: 1,
+    color: '#a1a1aa',
+    fontSize: 11,
+    lineHeight: 16,
   },
 });
